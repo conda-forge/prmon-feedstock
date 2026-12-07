@@ -1,5 +1,5 @@
 {% set name = "prmon" %}
-{% set version = "3.3.0" %}
+{% set version = "3.3.1" %}
 
 package:
   name: {{ name|lower }}
@@ -7,7 +7,7 @@ package:
 
 source:
   url: https://github.com/HSF/{{ name }}/archive/v{{ version }}.tar.gz
-  sha256: b2cf9000695b65b21215875c4cc7df1222d0cace024a04ca3d3544c3d7e20652
+  sha256: ac57a5d0dfe77eceb0952f798b9069c994e9c6a45666136c20428a0c7a0674d7
   folder: source
 
 build:
