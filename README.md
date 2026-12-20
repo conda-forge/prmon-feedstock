@@ -23,7 +23,6 @@ correctly calculate the Proportional Set Size in the group of processes
 monitored, which is a much better indication of the true memory consumption
 of a group of processes where children share many pages.
 
-
 Current build status
 ====================
 

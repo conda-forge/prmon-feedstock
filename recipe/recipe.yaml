@@ -1,0 +1,79 @@
+schema_version: 1
+
+context:
+  version: "3.3.1"
+
+package:
+  name: prmon
+  version: ${{ version }}
+
+source:
+  url: https://github.com/HSF/prmon/archive/v${{ version }}.tar.gz
+  sha256: ac57a5d0dfe77eceb0952f798b9069c994e9c6a45666136c20428a0c7a0674d7
+  target_directory: source
+
+build:
+  number: 1
+  skip: not linux
+  dynamic_linking:
+    overlinking_behavior: error
+    overdepending_behavior: error
+
+requirements:
+  build:
+    - ${{ compiler('cxx') }}
+    - ${{ stdlib('c') }}
+    - cmake
+    - make
+  host:
+    - nlohmann_json
+    - spdlog
+    - fmt
+  ignore_run_exports:
+    by_name:
+      # prmon links spdlog::spdlog_header_only, so only libfmt is needed at runtime
+      - spdlog
+
+tests:
+  - script:
+      - prmon --help
+      - prmon --interval 1 --filename prmon.txt --json-summary prmon.json -- sleep 3
+      - cat prmon.json
+      # Summary and time series contain the memory and CPU metrics
+      - grep -q '"Max"' prmon.json
+      - grep -q '"vmem"' prmon.json
+      - grep -q '"utime"' prmon.json
+      - head -1 prmon.txt | grep -q pss
+      - test "$(wc -l < prmon.txt)" -ge 2
+  - package_contents:
+      strict: true
+      bin:
+        - prmon
+      files:
+        - bin/prmon
+        - bin/prmon_*.py
+        - include/prmon/prmonVersion.h
+        - share/cmake/prmon/*.cmake
+        - share/doc/prmon/**
+
+about:
+  license: Apache-2.0
+  license_file: source/LICENSE
+  summary: Process Monitor (prmon)
+  description: |
+    The PRocess MONitor is a small stand alone program that can monitor the
+    resource consumption of a process and its children. This is useful in the
+    context of the WLCG/HSF working group to evaluate the costs and performance
+    of HEP workflows in WLCG. In a previous incarnation (MemoryMonitor) it has
+    been used by ATLAS for sometime to gather data on resource consumption by
+    production jobs. One of its most useful features is to use smaps to
+    correctly calculate the Proportional Set Size in the group of processes
+    monitored, which is a much better indication of the true memory consumption
+    of a group of processes where children share many pages.
+  homepage: https://github.com/HSF/prmon/
+  repository: https://github.com/HSF/prmon/
+  documentation: https://github.com/HSF/prmon/#running
+
+extra:
+  recipe-maintainers:
+    - chrisburr
